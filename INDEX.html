@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FreshMarket | Del Productor a tu Mesa</title>
+    <style>
+        /* ================= VARIABLES Y RESET ================= */
+        :root {
+            --primary: #2E7D32;
+            --primary-dark: #1B5E20;
+            --secondary: #4CAF50;
+            --secondary-light: #81C784;
+            --bg-color: #F9F9FB;
+            --surface: #FFFFFF;
+            --text-main: #2C3E50;
+            --text-muted: #7F8C8D;
+            --shadow-sm: 0 4px 6px rgba(0,0,0,0.05);
+            --shadow-md: 0 10px 30px rgba(0,0,0,0.08);
+            --shadow-lg: 0 20px 40px rgba(46, 125, 50, 0.15);
+            --radius-sm: 12px;
+            --radius-md: 24px;
+            --radius-lg: 40px;
+            --radius-pill: 100px;
+            --transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+        img { max-width: 100%; height: auto; border-radius: var(--radius-md); }
+
+        /* ================= ANIMACIONES SCROLL ================= */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: var(--transition);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ================= COMPONENTES GLOBALES ================= */
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .section { padding: 100px 0; }
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+        .section-header h2 {
+            font-size: 2.5rem;
+            color: var(--primary-dark);
+            margin-bottom: 16px;
+            font-weight: 800;
+        }
+        .section-header p {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px 32px;
+            border-radius: var(--radius-pill);
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+            color: white;
+            box-shadow: 0 8px 20px rgba(76, 175, 80, 0.3);
+        }
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(76, 175, 80, 0.4);
+        }
+        .btn-secondary {
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+        .btn-secondary:hover {
+            background: var(--primary-dark);
+            color: white;
+            border-color: var(--primary-dark);
+        }
+
+        /* ================= 1. HEADER ================= */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px 0;
+            z-index: 1000;
+            transition: var(--transition);
+            background: transparent;
+        }
+        header.scrolled {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: var(--shadow-sm);
+            padding: 15px 0;
+        }
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+        }
+        header.scrolled .logo { color: var(--primary-dark); }
+        .logo svg { width: 30px; height: 30px; fill: currentColor; }
+        
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+        .nav-links a {
+            color: white;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+        header.scrolled .nav-links a { color: var(--text-main); }
+        .nav-links a:hover { color: var(--secondary); }
+        
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: white;
+        }
+        header.scrolled .menu-toggle { color: var(--primary-dark); }
+        .menu-toggle svg { width: 28px; height: 28px; fill: currentColor; }
+
+        /* ================= 2. HERO ================= */
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            background: linear-gradient(135deg, #1e3c20 0%, var(--primary) 100%);
+            overflow: hidden;
+            padding-top: 80px;
+        }
+        .hero-bg-shape {
+            position: absolute;
+            top: -10%;
+            right: -5%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(76,175,80,0.4) 0%, rgba(255,255,255,0) 70%);
+            border-radius: 50%;
+            z-index: 1;
+        }
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            text-align: left;
+            max-width: 650px;
+            color: white;
+        }
+        .hero-title {
+            font-size: 4rem;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 24px;
+        }
+        .hero-title span { color: var(--secondary-light); }
+        .hero-subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 40px;
+            line-height: 1.8;
+        }
+        .hero-buttons {
+            display: flex;
+            gap: 20px;
+        }
+        .hero-buttons .btn-secondary {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border-color: white;
+            backdrop-filter: blur(5px);
+        }
+        .hero-buttons .btn-secondary:hover {
+            background: white;
+            color: var(--primary-dark);
+        }
+
+        /* ================= 3. BENEFICIOS ================= */
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+        .benefit-card {
+            background: var(--surface);
+            padding: 40px 30px;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-md);
+            text-align: center;
+            transition: var(--transition);
+            border-bottom: 4px solid transparent;
+        }
+        .benefit-card:hover {
+            transform: translateY(-10px);
+            border-bottom-color: var(--secondary);
+            box-shadow: var(--shadow-lg);
+        }
+        .benefit-icon {
+            width: 70px;
+            height: 70px;
+            background: rgba(76, 175, 80, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            color: var(--primary);
+        }
+        .benefit-icon svg { width: 35px; height: 35px; fill: currentColor; }
+        .benefit-card h3 { font-size: 1.4rem; margin-bottom: 15px; color: var(--primary-dark); }
+        .benefit-card p { color: var(--text-muted); }
+
+        /* ================= 4. SERVICIOS / CATEGORÍAS ================= */
+        .services-wrapper {
+            background: linear-gradient(to bottom, #FFFFFF, var(--bg-color));
+            border-radius: var(--radius-lg);
+            padding: 80px 40px;
+            box-shadow: var(--shadow-sm);
+        }
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+        .service-card {
+            position: relative;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            aspect-ratio: 4/5;
+            box-shadow: var(--shadow-md);
+            cursor: pointer;
+            background: #ccc; /* Fallback */
+        }
+        .service-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; width: 100%; height: 60%;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            z-index: 1;
+        }
+        .service-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 0;
+            transition: transform 0.6s ease;
+        }
+        .service-card:hover img { transform: scale(1.08); }
+        .service-info {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            z-index: 2;
+            color: white;
+        }
+        .service-info h3 { font-size: 1.5rem; margin-bottom: 5px; }
+
+        /* ================= 5. PROCESO ================= */
+        .process-section { background: var(--surface); }
+        .process-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            position: relative;
+        }
+        .process-step {
+            text-align: center;
+            position: relative;
+            padding: 30px;
+            background: var(--bg-color);
+            border-radius: var(--radius-lg);
+            box-shadow: inset 0 0 0 1px rgba(0,0,0,0.05);
+        }
+        .step-number {
+            width: 50px;
+            height: 50px;
+            background: var(--primary);
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            box-shadow: 0 5px 15px rgba(46, 125, 50, 0.4);
+        }
+        .process-step h3 { color: var(--primary-dark); margin-bottom: 10px; }
+        .process-step p { color: var(--text-muted); font-size: 0.95rem; }
+
+        /* ================= 6. TESTIMONIOS ================= */
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+        .testimonial-card {
+            background: var(--surface);
+            padding: 40px;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-md);
+            position: relative;
+        }
+        .testimonial-card::before {
+            content: "”";
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 5rem;
+            color: rgba(76, 175, 80, 0.1);
+            font-family: serif;
+            line-height: 1;
+        }
+        .stars { color: #FFC107; margin-bottom: 15px; font-size: 1.2rem; }
+        .testimonial-text {
+            font-style: italic;
+            color: var(--text-main);
+            margin-bottom: 24px;
+        }
+        .client-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .client-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--secondary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        .client-name { font-weight: 700; color: var(--primary-dark); }
+        .client-role { font-size: 0.85rem; color: var(--text-muted); }
+
+        /* ================= 7. FAQ ================= */
+        .faq-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .faq-item {
+            background: var(--surface);
+            border-radius: var(--radius-sm);
+            margin-bottom: 15px;
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+        .faq-question {
+            padding: 20px 25px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            color: var(--primary-dark);
+            transition: var(--transition);
+        }
+        .faq-question:hover { background: rgba(76, 175, 80, 0.05); }
+        .faq-answer {
+            padding: 0 25px;
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            color: var(--text-muted);
+        }
+        .faq-item.active .faq-answer {
+            padding: 0 25px 20px;
+            max-height: 200px;
+            opacity: 1;
+        }
+        .faq-icon {
+            transition: transform 0.3s ease;
+        }
+        .faq-item.active .faq-icon { transform: rotate(45deg); }
+
+        /* ================= 8. CTA FINAL ================= */
+        .cta-section {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+            padding: 100px 0;
+            text-align: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        .cta-container {
+            position: relative;
+            z-index: 2;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        .cta-section h2 { font-size: 3rem; margin-bottom: 20px; font-weight: 800; }
+        .cta-section p { font-size: 1.2rem; margin-bottom: 40px; opacity: 0.9; }
+        .cta-section .btn-secondary { padding: 16px 40px; font-size: 1.1rem; }
+
+        /* ================= 9. FOOTER ================= */
+        footer {
+            background: #112A12;
+            color: white;
+            padding: 80px 0 30px;
+        }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 50px;
+        }
+        .footer-about p {
+            color: #A5D6A7;
+            margin-top: 15px;
+            max-width: 300px;
+        }
+        .footer-links h4 {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: var(--secondary-light);
+        }
+        .footer-links ul li { margin-bottom: 12px; }
+        .footer-links ul li a {
+            color: #A5D6A7;
+            transition: color 0.3s ease;
+        }
+        .footer-links ul li a:hover { color: white; padding-left: 5px; }
+        .footer-bottom {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            color: #81C784;
+            font-size: 0.9rem;
+        }
+
+        /* ================= WIDGET WHATSAPP ================= */
+        .wa-widget {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 9999;
+        }
+        .wa-btn {
+            width: 60px;
+            height: 60px;
+            background-color: #25D366;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4);
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+        }
+        .wa-btn:hover { transform: scale(1.1); box-shadow: 0 6px 20px rgba(37, 211, 102, 0.6); }
+        .wa-btn svg { width: 35px; height: 35px; fill: white; }
+        
+        .wa-chat-box {
+            position: absolute;
+            bottom: 80px;
+            right: 0;
+            width: 320px;
+            background: white;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(20px) scale(0.9);
+            transform-origin: bottom right;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .wa-chat-box.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+        }
+        .wa-header {
+            background: #075E54;
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .wa-avatar {
+            width: 40px; height: 40px;
+            background: white; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .wa-avatar svg { width: 24px; height: 24px; fill: #075E54; }
+        .wa-header-info h4 { font-size: 1rem; margin: 0; }
+        .wa-header-info p { font-size: 0.8rem; opacity: 0.8; margin: 0; }
+        
+        .wa-body {
+            background: #E5DDD5;
+            padding: 20px;
+            min-height: 150px;
+        }
+        .wa-bubble {
+            background: white;
+            padding: 12px 15px;
+            border-radius: 0 15px 15px 15px;
+            font-size: 0.95rem;
+            color: #333;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            position: relative;
+            display: inline-block;
+            max-width: 90%;
+        }
+        .wa-bubble::before {
+            content: ''; position: absolute; top: 0; left: -10px;
+            border-style: solid; border-width: 0 10px 10px 0;
+            border-color: transparent white transparent transparent;
+        }
+        .wa-time {
+            display: block; font-size: 0.7rem; color: #999; text-align: right; margin-top: 5px;
+        }
+        
+        .wa-footer {
+            padding: 15px;
+            background: #F0F0F0;
+            display: flex;
+            gap: 10px;
+        }
+        .wa-input {
+            flex: 1;
+            padding: 10px 15px;
+            border-radius: var(--radius-pill);
+            border: none;
+            outline: none;
+            font-size: 0.95rem;
+        }
+        .wa-send {
+            background: #25D366;
+            color: white;
+            border: none;
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .wa-send:hover { background: #128C7E; }
+        .wa-send svg { width: 20px; height: 20px; fill: white; margin-left: 2px; }
+
+        /* ================= RESPONSIVE ================= */
+        @media (max-width: 992px) {
+            .hero-title { font-size: 3rem; }
+            .footer-grid { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 768px) {
+            .menu-toggle { display: block; }
+            .nav-links {
+                position: fixed;
+                top: 70px; left: 0; width: 100%;
+                background: white;
+                flex-direction: column;
+                padding: 30px 0;
+                box-shadow: 0 10px 15px rgba(0,0,0,0.1);
+                clip-path: circle(0% at 100% 0%);
+                transition: all 0.5s ease-out;
+            }
+            .nav-links.active { clip-path: circle(150% at 100% 0%); }
+            .nav-links a { color: var(--text-main); font-size: 1.2rem; }
+            
+            .hero-title { font-size: 2.5rem; }
+            .hero-content { text-align: center; margin: 0 auto; }
+            .hero-buttons { flex-direction: column; }
+            
+            .footer-grid { grid-template-columns: 1fr; text-align: center; }
+            .footer-about p { margin: 15px auto; }
+        }
+    </style>
+</head>
+<body>
+
+    <header id="main-header">
+        <div class="container nav-container">
+            <a href="#" class="logo">
+                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                FreshMarket
+            </a>
+            <nav class="nav-links" id="nav-links">
+                <a href="#beneficios">Beneficios</a>
+                <a href="#servicios">Productos</a>
+                <a href="#proceso">Cómo Funciona</a>
+                <a href="#testimonios">Comunidad</a>
+                <a href="#cta" class="btn btn-primary" style="padding: 10px 24px;">Descargar App</a>
+            </nav>
+            <button class="menu-toggle" id="menu-toggle" aria-label="Abrir menú">
+                <svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero" id="hero">
+            <div class="hero-bg-shape" id="hero-shape"></div>
+            <div class="container">
+                <div class="hero-content reveal">
+                    <h1 class="hero-title">Del <span>Productor Local</span> Directo a tu Mesa</h1>
+                    <p class="hero-subtitle">La primera plataforma digital que conecta familias urbanas con agricultores locales. Frescura garantizada, precios justos y entrega rápida sin intermediarios.</p>
+                    <div class="hero-buttons">
+                        <a href="#servicios" class="btn btn-primary">Ver Catálogo Fresco</a>
+                        <a href="#proceso" class="btn btn-secondary">¿Cómo funciona?</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="beneficios">
+            <div class="container">
+                <div class="section-header reveal">
+                    <h2>¿Por qué elegir FreshMarket?</h2>
+                    <p>Revolucionamos la forma en que compras tus alimentos, priorizando la calidad, tu economía y el desarrollo local.</p>
+                </div>
+                <div class="benefits-grid">
+                    <div class="benefit-card reveal">
+                        <div class="benefit-icon">
+                            <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
+                        </div>
+                        <h3>Frescura Premium</h3>
+                        <p>Alimentos cosechados en el momento adecuado y entregados en horas, preservando todos sus nutrientes y sabor natural.</p>
+                    </div>
+                    <div class="benefit-card reveal" style="transition-delay: 0.1s;">
+                        <div class="benefit-icon">
+                            <svg viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg>
+                        </div>
+                        <h3>Sin Intermediarios</h3>
+                        <p>Precios justos que benefician directamente tu bolsillo y aseguran un pago digno para el productor local.</p>
+                    </div>
+                    <div class="benefit-card reveal" style="transition-delay: 0.2s;">
+                        <div class="benefit-icon">
+                            <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+                        </div>
+                        <h3>Economía Colaborativa</h3>
+                        <p>Cada compra en nuestra app impulsa el comercio justo y apoya el crecimiento de las granjas y bio-huertos locales.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section process-section" id="servicios">
+            <div class="container">
+                <div class="services-wrapper reveal">
+                    <div class="section-header">
+                        <h2>Explora Nuestras Categorías</h2>
+                        <p>Seleccionamos cuidadosamente los mejores productos de los bio-huertos para ti.</p>
+                    </div>
+                    <div class="services-grid">
+                        <div class="service-card">
+                            <img src="https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=800&q=80" alt="Frutas Frescas">
+                            <div class="service-info">
+                                <h3>Frutas de Temporada</h3>
+                                <p>Cosecha del día</p>
+                            </div>
+                        </div>
+                        <div class="service-card">
+                            <img src="https://images.unsplash.com/photo-1566385101042-1a0aa0c1268c?auto=format&fit=crop&w=800&q=80" alt="Verduras Orgánicas">
+                            <div class="service-info">
+                                <h3>Verduras Orgánicas</h3>
+                                <p>100% libres de pesticidas</p>
+                            </div>
+                        </div>
+                        <div class="service-card">
+                            <img src="https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=800&q=80" alt="Lácteos y Huevos">
+                            <div class="service-info">
+                                <h3>Lácteos y Derivados</h3>
+                                <p>Quesos y huevos de corral</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="proceso">
+            <div class="container">
+                <div class="section-header reveal">
+                    <h2>Tu Pedido en 3 Simples Pasos</h2>
+                    <p>Una experiencia de usuario (UX) diseñada para hacer tus compras de la manera más rápida y segura posible.</p>
+                </div>
+                <div class="process-grid">
+                    <div class="process-step reveal">
+                        <div class="step-number">1</div>
+                        <h3>Selecciona</h3>
+                        <p>Navega por nuestra app o web, explora el catálogo de productores y añade al carrito.</p>
+                    </div>
+                    <div class="process-step reveal" style="transition-delay: 0.1s;">
+                        <div class="step-number">2</div>
+                        <h3>Procesamos</h3>
+                        <p>El agricultor recibe la orden en tiempo real y prepara tus alimentos frescos al instante.</p>
+                    </div>
+                    <div class="process-step reveal" style="transition-delay: 0.2s;">
+                        <div class="step-number">3</div>
+                        <h3>Entregamos</h3>
+                        <p>Nuestros repartidores recogen el paquete y lo llevan directamente a la puerta de tu hogar.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section process-section" id="testimonios">
+            <div class="container">
+                <div class="section-header reveal">
+                    <h2>Lo que dicen nuestros clientes</h2>
+                    <p>Miles de familias urbanas ya cambiaron su forma de consumir alimentos.</p>
+                </div>
+                <div class="testimonials-grid">
+                    <div class="testimonial-card reveal">
+                        <div class="stars">★★★★★</div>
+                        <p class="testimonial-text">"La aplicación es súper fácil de usar. Los tomates y verduras que pedí de 'Bio Huerto El Manantial' llegaron en perfectas condiciones y el sabor es incomparable a los del supermercado."</p>
+                        <div class="client-info">
+                            <div class="client-avatar">J</div>
+                            <div>
+                                <div class="client-name">Jessica Morales</div>
+                                <div class="client-role">Cliente Frecuente</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="testimonial-card reveal" style="transition-delay: 0.1s;">
+                        <div class="stars">★★★★★</div>
+                        <p class="testimonial-text">"Poder comprar sabiendo exactamente quién cultivó mi comida da mucha tranquilidad. Además, el delivery es puntual y los métodos de pago digitales son muy seguros."</p>
+                        <div class="client-info">
+                            <div class="client-avatar">M</div>
+                            <div>
+                                <div class="client-name">Martín Paredes</div>
+                                <div class="client-role">Usuario Premium</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="faq">
+            <div class="container">
+                <div class="section-header reveal">
+                    <h2>Preguntas Frecuentes</h2>
+                    <p>Resolvemos tus principales dudas sobre nuestro servicio de e-commerce.</p>
+                </div>
+                <div class="faq-container">
+                    <div class="faq-item reveal active">
+                        <div class="faq-question">
+                            ¿Cuáles son los métodos de pago disponibles?
+                            <span class="faq-icon">
+                                <svg viewBox="0 0 24 24" width="24" height="24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" fill="currentColor"/></svg>
+                            </span>
+                        </div>
+                        <div class="faq-answer">
+                            Aceptamos todas las tarjetas de crédito y débito mediante pasarelas de pago 100% seguras. También puedes pagar con billeteras digitales locales (Yape, Plin) al momento de confirmar tu pedido en el carrito.
+                        </div>
+                    </div>
+                    <div class="faq-item reveal">
+                        <div class="faq-question">
+                            ¿Cuánto cuesta y cuánto demora el delivery?
+                            <span class="faq-icon">
+                                <svg viewBox="0 0 24 24" width="24" height="24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" fill="currentColor"/></svg>
+                            </span>
+                        </div>
+                        <div class="faq-answer">
+                            El costo se calcula automáticamente en base a la distancia desde el bio-huerto hasta tu domicilio. Los tiempos de entrega promedio varían entre 45 a 90 minutos para mantener la máxima frescura de los alimentos.
+                        </div>
+                    </div>
+                    <div class="faq-item reveal">
+                        <div class="faq-question">
+                            ¿Ofrecen suscripciones mensuales?
+                            <span class="faq-icon">
+                                <svg viewBox="0 0 24 24" width="24" height="24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" fill="currentColor"/></svg>
+                            </span>
+                        </div>
+                        <div class="faq-answer">
+                            ¡Sí! Contamos con una Suscripción Premium que te otorga beneficios exclusivos como envíos gratis ilimitados, acceso prioritario a cosechas de temporada y cupones de descuento especiales para clientes fieles.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="cta-section reveal" id="cta">
+            <div class="cta-container">
+                <h2>Comienza a comer más fresco hoy</h2>
+                <p>Únete a la plataforma digital que conecta oferta y demanda de manera eficiente, generando valor económico, social y tecnológico.</p>
+                <button class="btn btn-secondary">Descargar la Aplicación</button>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-about">
+                    <a href="#" class="logo">
+                        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                        FreshMarket
+                    </a>
+                    <p>Un modelo de negocio digital (B2C Marketplace) orientado a la comercialización de productos frescos directamente de productores locales hacia consumidores finales.</p>
+                </div>
+                <div class="footer-links">
+                    <h4>Navegación</h4>
+                    <ul>
+                        <li><a href="#beneficios">Beneficios</a></li>
+                        <li><a href="#servicios">Productos</a></li>
+                        <li><a href="#proceso">Cómo Funciona</a></li>
+                        <li><a href="#faq">FAQ</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4>Legal</h4>
+                    <ul>
+                        <li><a href="#">Términos y Condiciones</a></li>
+                        <li><a href="#">Política de Privacidad</a></li>
+                        <li><a href="#">Protección de Datos</a></li>
+                        <li><a href="#">Libro de Reclamaciones</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4>Redes Sociales</h4>
+                    <ul>
+                        <li><a href="#">Instagram</a></li>
+                        <li><a href="#">Facebook</a></li>
+                        <li><a href="#">TikTok</a></li>
+                        <li><a href="#">LinkedIn</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 FreshMarket App. Todos los derechos reservados. Proyecto Académico - ANEyED.</p>
+            </div>
+        </div>
+    </footer>
+
+    <div class="wa-widget">
+        <div class="wa-chat-box" id="wa-chat-box">
+            <div class="wa-header">
+                <div class="wa-avatar">
+                    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                </div>
+                <div class="wa-header-info">
+                    <h4>FreshMarket Asistencia</h4>
+                    <p>En línea - Respuestas rápidas</p>
+                </div>
+            </div>
+            <div class="wa-body">
+                <div class="wa-bubble">
+                    ¡Hola! 👋 Soy asesor de FreshMarket. ¿En qué te puedo ayudar con tu compra de productos frescos hoy?
+                    <span class="wa-time" id="wa-time">12:00</span>
+                </div>
+            </div>
+            <div class="wa-footer">
+                <input type="text" class="wa-input" placeholder="Escribe tu consulta aquí..." readonly>
+                <button class="wa-send" onclick="window.open('https://wa.me/51999999999?text=Hola,%20deseo%20hacer%20una%20consulta%20sobre%20FreshMarket', '_blank')" aria-label="Enviar a WhatsApp">
+                    <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+                </button>
+            </div>
+        </div>
+        
+        <button class="wa-btn" id="wa-btn" aria-label="Abrir chat de WhatsApp">
+            <svg viewBox="0 0 24 24">
+                <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 1.856.001 3.598.723 4.907 2.034 1.31 1.311 2.031 3.054 2.03 4.908-.001 3.825-3.113 6.938-6.937 6.938z"/>
+            </svg>
+        </button>
+    </div>
+
+    <script>
+        // 1. Navbar Scroll Effect & Mobile Menu
+        const header = document.getElementById('main-header');
+        const menuToggle = document.getElementById('menu-toggle');
+        const navLinks = document.getElementById('nav-links');
+        const heroShape = document.getElementById('hero-shape');
+
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+            
+            // Hero parallax shape
+            if (window.scrollY < 600) {
+                heroShape.style.transform = `translateY(${window.scrollY * 0.4}px)`;
+            }
+        });
+
+        menuToggle.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+        });
+
+        navLinks.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.classList.remove('active');
+            });
+        });
+
+        // 2. Scroll Reveal Animations (Intersection Observer)
+        const revealElements = document.querySelectorAll('.reveal');
+        
+        const revealCallback = (entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    observer.unobserve(entry.target); // Solo anima una vez
+                }
+            });
+        };
+
+        const revealOptions = {
+            threshold: 0.15,
+            rootMargin: "0px 0px -50px 0px"
+        };
+
+        const revealObserver = new IntersectionObserver(revealCallback, revealOptions);
+        
+        revealElements.forEach(el => {
+            revealObserver.observe(el);
+        });
+
+        // 3. FAQ Acordeón
+        const faqItems = document.querySelectorAll('.faq-item');
+        faqItems.forEach(item => {
+            const question = item.querySelector('.faq-question');
+            question.addEventListener('click', () => {
+                // Cerrar otros
+                faqItems.forEach(otherItem => {
+                    if (otherItem !== item) {
+                        otherItem.classList.remove('active');
+                    }
+                });
+                // Toggle actual
+                item.classList.toggle('active');
+            });
+        });
+
+        // 4. Widget WhatsApp Toggle
+        const waBtn = document.getElementById('wa-btn');
+        const waChatBox = document.getElementById('wa-chat-box');
+        const waTime = document.getElementById('wa-time');
+
+        // Set current time for chat bubble
+        const now = new Date();
+        waTime.textContent = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+
+        waBtn.addEventListener('click', () => {
+            waChatBox.classList.toggle('active');
+        });
+
+        // Cerrar chat si hace click fuera
+        document.addEventListener('click', (e) => {
+            if (!waChatBox.contains(e.target) && !waBtn.contains(e.target)) {
+                waChatBox.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>
